@@ -1,0 +1,7 @@
+# Additional packages for the existing tested Faster-Whisper runtime.
+# Shared dependencies are pinned in requirements-speech.lock.
+av==18.1.1
+ctranslate2==4.9.1
+faster-whisper==1.2.1
+flatbuffers==25.12.19
+onnxruntime==1.32.0

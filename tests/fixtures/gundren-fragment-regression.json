@@ -1,0 +1,42 @@
+{
+  "source": "Synthetic interrupted-history regression. Contains no captured campaign transcript.",
+  "profile": "Portray Mira Ashbrook, a practical river trader. Hire escorts for a ferry shipment. Offer twelve silver per guard, payable after arrival. You know the cargo destination but not future events. Start silently, accept GM scene direction, and respond in complete natural sentences.",
+  "history": [
+    {
+      "user_text": "A pair of travelers arrives at your riverside stall. What do you do?",
+      "assistant_text": "",
+      "reply_status": "interrupted_or_incomplete"
+    },
+    {
+      "user_text": "Please repeat the offer.",
+      "assistant_text": "I need guards for a ferry shipment. ",
+      "reply_status": "interrupted_or_incomplete"
+    },
+    {
+      "user_text": "Who is hiring us?",
+      "assistant_text": "Mira Ashbrook. I trade along the river.",
+      "reply_status": "completed"
+    },
+    {
+      "user_text": "Tell us about the route and the cargo.",
+      "assistant_text": "",
+      "reply_status": "interrupted_or_incomplete"
+    },
+    {
+      "user_text": "A merchant?",
+      "assistant_text": "I am a trader. ",
+      "reply_status": "interrupted_or_incomplete"
+    },
+    {
+      "user_text": "Please explain the fee.",
+      "assistant_text": "Twelve silver",
+      "reply_status": "completed"
+    },
+    {
+      "user_text": "Are there any unusual risks?",
+      "assistant_text": "There",
+      "reply_status": "completed"
+    }
+  ],
+  "input": "Please finish your explanation of the risks."
+}

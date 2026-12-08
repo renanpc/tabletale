@@ -1,0 +1,41 @@
+# Copy to settings.toml, or use the documented RPG_* environment overrides.
+[app]
+host = "127.0.0.1"
+port = 3002
+data_dir = "data"
+[lm_studio]
+base_url = "http://127.0.0.1:1234"
+model = "qwen/qwen3.8-27b"
+timeout_seconds = 4.0
+
+[speech]
+# Omit python for automatic selection: .speech-venv, then the existing sibling
+# Gundren runtime. The platform launches its own isolated worker process.
+# python = '.speech-venv/Scripts/python.exe'
+device = "cuda"
+# Qwen uses its own pinned environment; upstream retains the original slower backend.
+qwen_backend = "fast"
+# One continuous synthesis with buffered sample-aligned playback.
+# Set false for complete-clip delivery instead.
+qwen_streaming = true
+timeout_seconds = 240
+cache_entries = 4
+queue_limit = 4
+
+[conversation]
+transcription_model = "distil-large-v3"
+# CPU int8 keeps the existing LM Studio and TTS VRAM budget available.
+transcription_device = "cpu"
+queue_limit = 4
+
+
+[retention]
+# Cleanup is previewed/manual and applies only to generated speech.
+generated_audio_days = 30
+
+[speaker]
+# Alternatives: resnet34, campp, ecapa (requires setup-ecapa.ps1).
+model = "resnet34"
+threads = 2
+timeout_seconds = 60
+queue_limit = 4

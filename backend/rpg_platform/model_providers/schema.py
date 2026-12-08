@@ -1,0 +1,15 @@
+"""Additive MP-02 schema; previous migrations remain unchanged."""
+STATEMENTS=(
+ "CREATE TABLE model_connections (id TEXT PRIMARY KEY,provider TEXT NOT NULL,mode TEXT NOT NULL,name TEXT NOT NULL,active_revision_id TEXT NOT NULL,version INTEGER NOT NULL,enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),managed INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,FOREIGN KEY(id,active_revision_id) REFERENCES model_connection_revisions(connection_id,id) DEFERRABLE INITIALLY DEFERRED)",
+ "CREATE TABLE model_connection_revisions (id TEXT PRIMARY KEY,connection_id TEXT NOT NULL REFERENCES model_connections(id),revision INTEGER NOT NULL,endpoint TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(connection_id,revision),UNIQUE(connection_id,id))",
+ "CREATE TRIGGER immutable_model_connection_update BEFORE UPDATE ON model_connection_revisions BEGIN SELECT RAISE(ABORT,'Model connection revisions are immutable'); END",
+ "CREATE TRIGGER immutable_model_connection_delete BEFORE DELETE ON model_connection_revisions BEGIN SELECT RAISE(ABORT,'Model connection revisions are immutable'); END",
+ "CREATE TABLE model_selections (id TEXT PRIMARY KEY,scope TEXT NOT NULL CHECK(scope IN ('application','campaign','npc')),campaign_id TEXT REFERENCES campaigns(id),character_id TEXT REFERENCES characters(id),connection_id TEXT REFERENCES model_connections(id),model TEXT,options_json TEXT NOT NULL DEFAULT '{}',version INTEGER NOT NULL,managed INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,CHECK((scope='application' AND campaign_id IS NULL AND character_id IS NULL) OR (scope='campaign' AND campaign_id IS NOT NULL AND character_id IS NULL) OR (scope='npc' AND character_id IS NOT NULL AND campaign_id IS NULL)),CHECK((connection_id IS NULL AND model IS NULL) OR (connection_id IS NOT NULL AND length(trim(model))>0)))",
+ "CREATE UNIQUE INDEX model_selection_application ON model_selections(scope) WHERE scope='application'",
+ "CREATE UNIQUE INDEX model_selection_campaign ON model_selections(campaign_id) WHERE scope='campaign'",
+ "CREATE UNIQUE INDEX model_selection_npc ON model_selections(character_id) WHERE scope='npc'",
+ "CREATE TABLE model_executions (id TEXT PRIMARY KEY,turn_id TEXT NOT NULL REFERENCES conversation_turns(id) ON DELETE CASCADE,attempt INTEGER NOT NULL,connection_revision_id TEXT REFERENCES model_connection_revisions(id),snapshot_json TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(turn_id,attempt))",
+ "CREATE TABLE model_execution_results (id TEXT PRIMARY KEY,execution_id TEXT NOT NULL UNIQUE REFERENCES model_executions(id) ON DELETE CASCADE,state TEXT NOT NULL CHECK(state IN ('completed','failed','cancelled')),metadata_json TEXT NOT NULL,created_at TEXT NOT NULL)",
+ "CREATE TRIGGER immutable_model_execution_update BEFORE UPDATE ON model_executions BEGIN SELECT RAISE(ABORT,'Model execution evidence is immutable'); END",
+ "CREATE TRIGGER immutable_model_result_update BEFORE UPDATE ON model_execution_results BEGIN SELECT RAISE(ABORT,'Model execution results are immutable'); END",
+)

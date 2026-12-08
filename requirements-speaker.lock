@@ -1,0 +1,12 @@
+cffi==2.1.1
+flatbuffers==25.12.19
+numpy==1.26.4
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.36.2
+pycparser==3.12
+scipy==1.17.1
+sherpa-onnx==2.0.3
+sherpa-onnx-core==2.0.3
+soundfile==0.14.0
+typing_extensions==4.16.0

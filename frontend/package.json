@@ -1,0 +1,45 @@
+{
+  "name": "tabletale-ui",
+  "private": true,
+  "version": "0.7.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:browser": "node e2e/application-design.mjs",
+    "test:quick-start": "node e2e/quick-start.mjs",
+    "test:delete": "node e2e/conversation-delete.mjs",
+    "test:table": "node e2e/table-foundations.mjs",
+    "test:speakers": "node e2e/speaker-enrollment.mjs",
+    "test:acquaintance": "node e2e/acquaintance.mjs",
+    "test:groups": "node e2e/input-groups.mjs",
+    "test:recording-groups": "node e2e/recording-groups.mjs",
+    "test:source-recovery": "node e2e/source-recovery.mjs",
+    "test:reply-timing": "node e2e/reply-timing.mjs",
+    "test:source-frames": "node e2e/source-frames.mjs",
+    "test:boundaries": "node e2e/boundary-revisions.mjs",
+    "test:overlap": "node e2e/overlap-replacements.mjs",
+    "test:recorder-handoff": "node e2e/recorder-handoff.mjs",
+    "test:capture-recovery": "node e2e/capture-recoveries.mjs",
+    "test:browser:legacy": "node e2e/workspace.mjs",
+    "test:design": "node e2e/application-design.mjs",
+    "test:design:live": "node e2e/live-design-smoke.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.13",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "29.1.1",
+    "playwright": "1.65.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

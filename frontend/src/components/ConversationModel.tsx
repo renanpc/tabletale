@@ -1,0 +1,14 @@
+import {useEffect,useState} from 'react';
+import {modelApi,modelLabel,sameModel,type ModelChoice,type ModelExecution} from '../models';
+import type {Activation} from '../conversations';
+export function ConversationModel({npcId,active,disabled,onApply,onConfigure,refreshKey=false}:{npcId:string;active:Activation|null;disabled:boolean;onApply:(choice:ModelChoice)=>Promise<void>;onConfigure?:()=>void;refreshKey?:boolean}){
+ const [choice,setChoice]=useState<ModelChoice>(),[error,setError]=useState('');
+ useEffect(()=>{let alive=true;const load=()=>void modelApi.choice('npc',npcId).then(value=>{if(alive){setChoice(value.effective);setError('');}}).catch(e=>{if(alive)setError(String(e));});load();window.addEventListener('rpg:model-settings',load);return()=>{alive=false;window.removeEventListener('rpg:model-settings',load);};},[npcId,active?.id,refreshKey]);
+ const frozen=active?.config.model_selection,changed=!!active&&!!choice&&!sameModel(frozen,choice);
+ return <section aria-label="Conversation model"><p className="model-status-line">{frozen?modelLabel(frozen):active?`LM Studio · ${active.config.model}`:choice?modelLabel(choice):'Loading selected model…'}</p>{(frozen??choice)?.mode==='cloud'&&<p className="field-hint">NPC text uses a cloud model. Speech and player recognition stay local.</p>}{changed&&<><p className="field-hint">Saved choice: {modelLabel(choice!)}</p><button disabled={disabled} onClick={()=>void onApply(choice!).catch(e=>setError(String(e)))}>Pause and apply model</button></>}{onConfigure&&<button className="text-button" onClick={onConfigure}>Configure model</button>}{error&&<p role="alert" className="error">{error}</p>}</section>;
+}
+export function ModelExecutionDetails({turnId,attempt,state}:{turnId:string;attempt:number;state:string}){
+ const [open,setOpen]=useState(false),[rows,setRows]=useState<ModelExecution[]>(),[error,setError]=useState('');
+ useEffect(()=>{if(!open)return;let alive=true;void modelApi.executions(turnId).then(value=>{if(alive){setRows(value);setError('');}}).catch(e=>{if(alive)setError(String(e));});return()=>{alive=false;};},[open,turnId,attempt,state]);
+ return <details className="model-execution" onToggle={e=>setOpen(e.currentTarget.open)}><summary>Model details</summary>{error&&<p role="alert">{error}</p>}{rows?.map(row=><div key={row.attempt}><p>Attempt {row.attempt} · {modelLabel({...row.selection,model:row.result.model??row.selection.model})} · {row.state??'running'}</p><p className="field-hint">{row.result.api_mode??'API mode unavailable'} · input {row.result.usage?.input_tokens??'unknown'} / output {row.result.usage?.output_tokens??'unknown'} tokens{row.result.total_seconds!==undefined?` · ${row.result.total_seconds.toFixed(2)}s`:''}{row.result.error_code?` · ${row.result.error_code}`:''}</p></div>)}{rows?.length===0&&<p className="field-hint">No model execution evidence was recorded for this legacy reply.</p>}</details>;
+}

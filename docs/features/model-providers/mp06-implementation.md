@@ -1,0 +1,10 @@
+# MP-06 execution plan
+
+2026-12-04. Finish the model-provider feature release using the approved, implemented MP-05 screens. No further feature milestones are currently planned. Preserve the existing schema-27 library and local speech engines.
+
+1. Complete an opt-in neutral pt-BR roleplay probe. Separate metadata checks from explicit billable generation, record requested/resolved model/API/usage/latency, and optionally measure the selected local voice and browser playback. Missing phases stay unknown. Never read or submit actual campaign dialogue for a connection test.
+2. Verify the integrated release matrix with backend/frontend suites and isolated browser configuration, single/multiple speaker intake, continuous local audio and recovery. Use native protocol fixtures and no test dialogue in the real library. Re-run affected checks after any discovered fix.
+3. Build a verified release archive containing application source, frontend, setup files and documentation. Exclude runtime settings, credentials, data, audio, biometrics, model weights, environments and work directories. Keep earlier release archives unchanged.
+4. Verify a local library/assets/biometric backup and a compatible rollback source/frontend. Check idle owned workers, stop only the managed platform, publish the matching frontend/backend, and restart through the existing launcher. Do not start/stop externally managed LM Studio or change model defaults.
+5. Compare data-table hashes/migrations, SQLite integrity/foreign keys and defaults before/after. Verify PC HTTP and authenticated phone HTTPS, provider mode availability, PC-only key handling and the approved screens without changing production conversations.
+6. Publish exact automated/deployment results and provider-by-provider real smoke status. Account-dependent generation/acoustic/subjective quality measurements can remain explicitly pending; they are not reported as passing. Update the roadmap and finish the goal only when implementation/release work is complete and no required software work remains.

@@ -1,0 +1,496 @@
+[
+  {
+    "name": "short-gap",
+    "transcript": {
+      "text": "Could you please tell us when the ferry leaves and where we should wait?",
+      "words": [
+        {
+          "text": "Could",
+          "start_sample": 0,
+          "end_sample": 2240,
+          "probability": 0.91357421875,
+          "timing": "word",
+          "word_id": 0,
+          "transcript_segment": 0
+        },
+        {
+          "text": " you",
+          "start_sample": 2240,
+          "end_sample": 7040,
+          "probability": 0.92333984375,
+          "timing": "word",
+          "word_id": 1,
+          "transcript_segment": 0
+        },
+        {
+          "text": " please",
+          "start_sample": 7040,
+          "end_sample": 12160,
+          "probability": 0.92822265625,
+          "timing": "word",
+          "word_id": 2,
+          "transcript_segment": 0
+        },
+        {
+          "text": " tell",
+          "start_sample": 12160,
+          "end_sample": 14080,
+          "probability": 0.99755859375,
+          "timing": "word",
+          "word_id": 3,
+          "transcript_segment": 0
+        },
+        {
+          "text": " us",
+          "start_sample": 14080,
+          "end_sample": 17600,
+          "probability": 0.99755859375,
+          "timing": "word",
+          "word_id": 4,
+          "transcript_segment": 0
+        },
+        {
+          "text": " when",
+          "start_sample": 17600,
+          "end_sample": 21760,
+          "probability": 0.99755859375,
+          "timing": "word",
+          "word_id": 5,
+          "transcript_segment": 0
+        },
+        {
+          "text": " the",
+          "start_sample": 21760,
+          "end_sample": 30400,
+          "probability": 0.9990234375,
+          "timing": "word",
+          "word_id": 6,
+          "transcript_segment": 0
+        },
+        {
+          "text": " ferry",
+          "start_sample": 30400,
+          "end_sample": 40320,
+          "probability": 0.73486328125,
+          "timing": "word",
+          "word_id": 7,
+          "transcript_segment": 0
+        },
+        {
+          "text": " leaves",
+          "start_sample": 40320,
+          "end_sample": 50560,
+          "probability": 0.9892578125,
+          "timing": "word",
+          "word_id": 8,
+          "transcript_segment": 0
+        },
+        {
+          "text": " and",
+          "start_sample": 50560,
+          "end_sample": 53760,
+          "probability": 0.998046875,
+          "timing": "word",
+          "word_id": 9,
+          "transcript_segment": 0
+        },
+        {
+          "text": " where",
+          "start_sample": 53760,
+          "end_sample": 59840,
+          "probability": 0.927734375,
+          "timing": "word",
+          "word_id": 10,
+          "transcript_segment": 0
+        },
+        {
+          "text": " we",
+          "start_sample": 59840,
+          "end_sample": 64640,
+          "probability": 0.994140625,
+          "timing": "word",
+          "word_id": 11,
+          "transcript_segment": 0
+        },
+        {
+          "text": " should",
+          "start_sample": 64640,
+          "end_sample": 66880,
+          "probability": 0.998046875,
+          "timing": "word",
+          "word_id": 12,
+          "transcript_segment": 0
+        },
+        {
+          "text": " wait?",
+          "start_sample": 66880,
+          "end_sample": 73600,
+          "probability": 0.99609375,
+          "timing": "word",
+          "word_id": 13,
+          "transcript_segment": 0
+        }
+      ],
+      "sample_rate": 16000,
+      "sample_count": 102656
+    },
+    "diarization": {
+      "sample_rate": 16000,
+      "sample_count": 102656,
+      "segments": [
+        {
+          "start_sample": 0,
+          "end_sample": 495,
+          "speaker": null,
+          "state": "unassigned",
+          "candidate_speakers": []
+        },
+        {
+          "start_sample": 495,
+          "end_sample": 32940,
+          "speaker": 1,
+          "state": "clean",
+          "candidate_speakers": [
+            1
+          ]
+        },
+        {
+          "start_sample": 32940,
+          "end_sample": 38565,
+          "speaker": null,
+          "state": "uncertain_speech",
+          "candidate_speakers": [
+            1
+          ]
+        },
+        {
+          "start_sample": 38565,
+          "end_sample": 39601,
+          "speaker": null,
+          "state": "uncertain_speech",
+          "candidate_speakers": []
+        },
+        {
+          "start_sample": 39601,
+          "end_sample": 46666,
+          "speaker": null,
+          "state": "unassigned",
+          "candidate_speakers": []
+        },
+        {
+          "start_sample": 46666,
+          "end_sample": 75285,
+          "speaker": 1,
+          "state": "clean",
+          "candidate_speakers": [
+            1
+          ]
+        },
+        {
+          "start_sample": 75285,
+          "end_sample": 102656,
+          "speaker": null,
+          "state": "unassigned",
+          "candidate_speakers": []
+        }
+      ],
+      "overlap_spans": [],
+      "uncertain_spans": [
+        [
+          32940,
+          39601
+        ]
+      ]
+    },
+    "old_pieces": 3
+  },
+  {
+    "name": "overlap-and-unaligned-word",
+    "transcript": {
+      "text": "Hello, we have not introduced ourselves properly. My name is Rowan and this traveler here is Lark. Who leads this ferry?",
+      "words": [
+        {
+          "text": "Hello,",
+          "start_sample": 0,
+          "end_sample": 8320,
+          "probability": 0.95068359375,
+          "timing": "word",
+          "word_id": 0,
+          "transcript_segment": 0
+        },
+        {
+          "text": " we",
+          "start_sample": 19200,
+          "end_sample": 19200,
+          "probability": 0.99365234375,
+          "timing": "uncertain",
+          "word_id": 1,
+          "transcript_segment": 0
+        },
+        {
+          "text": " have",
+          "start_sample": 19200,
+          "end_sample": 28160,
+          "probability": 0.99755859375,
+          "timing": "word",
+          "word_id": 2,
+          "transcript_segment": 0
+        },
+        {
+          "text": " not",
+          "start_sample": 28160,
+          "end_sample": 30080,
+          "probability": 0.873046875,
+          "timing": "word",
+          "word_id": 3,
+          "transcript_segment": 0
+        },
+        {
+          "text": " introduced",
+          "start_sample": 30080,
+          "end_sample": 32960,
+          "probability": 0.99658203125,
+          "timing": "word",
+          "word_id": 4,
+          "transcript_segment": 0
+        },
+        {
+          "text": " ourselves",
+          "start_sample": 32960,
+          "end_sample": 39360,
+          "probability": 0.98193359375,
+          "timing": "word",
+          "word_id": 5,
+          "transcript_segment": 0
+        },
+        {
+          "text": " properly.",
+          "start_sample": 39360,
+          "end_sample": 48320,
+          "probability": 0.99609375,
+          "timing": "word",
+          "word_id": 6,
+          "transcript_segment": 0
+        },
+        {
+          "text": " My",
+          "start_sample": 51200,
+          "end_sample": 53440,
+          "probability": 0.99560546875,
+          "timing": "word",
+          "word_id": 7,
+          "transcript_segment": 1
+        },
+        {
+          "text": " name",
+          "start_sample": 53440,
+          "end_sample": 56640,
+          "probability": 0.99951171875,
+          "timing": "word",
+          "word_id": 8,
+          "transcript_segment": 1
+        },
+        {
+          "text": " is",
+          "start_sample": 56640,
+          "end_sample": 59520,
+          "probability": 0.99365234375,
+          "timing": "word",
+          "word_id": 9,
+          "transcript_segment": 1
+        },
+        {
+          "text": " Rowan",
+          "start_sample": 59520,
+          "end_sample": 70400,
+          "probability": 0.70849609375,
+          "timing": "word",
+          "word_id": 10,
+          "transcript_segment": 1
+        },
+        {
+          "text": " and",
+          "start_sample": 70400,
+          "end_sample": 80320,
+          "probability": 0.336181640625,
+          "timing": "word",
+          "word_id": 11,
+          "transcript_segment": 1
+        },
+        {
+          "text": " this",
+          "start_sample": 80320,
+          "end_sample": 83200,
+          "probability": 0.998046875,
+          "timing": "word",
+          "word_id": 12,
+          "transcript_segment": 1
+        },
+        {
+          "text": " traveler",
+          "start_sample": 83200,
+          "end_sample": 88320,
+          "probability": 0.99658203125,
+          "timing": "word",
+          "word_id": 13,
+          "transcript_segment": 1
+        },
+        {
+          "text": " here",
+          "start_sample": 88320,
+          "end_sample": 93440,
+          "probability": 0.98291015625,
+          "timing": "word",
+          "word_id": 14,
+          "transcript_segment": 1
+        },
+        {
+          "text": " is",
+          "start_sample": 93440,
+          "end_sample": 100480,
+          "probability": 0.994140625,
+          "timing": "word",
+          "word_id": 15,
+          "transcript_segment": 1
+        },
+        {
+          "text": " Lark.",
+          "start_sample": 100480,
+          "end_sample": 113920,
+          "probability": 0.772216796875,
+          "timing": "word",
+          "word_id": 16,
+          "transcript_segment": 1
+        },
+        {
+          "text": " Who",
+          "start_sample": 138240,
+          "end_sample": 149760,
+          "probability": 0.97900390625,
+          "timing": "word",
+          "word_id": 17,
+          "transcript_segment": 2
+        },
+        {
+          "text": " leads",
+          "start_sample": 149760,
+          "end_sample": 153280,
+          "probability": 0.99755859375,
+          "timing": "word",
+          "word_id": 18,
+          "transcript_segment": 2
+        },
+        {
+          "text": " this",
+          "start_sample": 153280,
+          "end_sample": 155840,
+          "probability": 0.99853515625,
+          "timing": "word",
+          "word_id": 19,
+          "transcript_segment": 2
+        },
+        {
+          "text": " ferry?",
+          "start_sample": 155840,
+          "end_sample": 160000,
+          "probability": 1.0,
+          "timing": "word",
+          "word_id": 20,
+          "transcript_segment": 2
+        }
+      ],
+      "sample_rate": 16000,
+      "sample_count": 188075
+    },
+    "diarization": {
+      "sample_rate": 16000,
+      "sample_count": 188075,
+      "segments": [
+        {
+          "start_sample": 0,
+          "end_sample": 495,
+          "speaker": null,
+          "state": "unassigned",
+          "candidate_speakers": []
+        },
+        {
+          "start_sample": 495,
+          "end_sample": 80000,
+          "speaker": 0,
+          "state": "clean",
+          "candidate_speakers": [
+            0
+          ]
+        },
+        {
+          "start_sample": 80000,
+          "end_sample": 116631,
+          "speaker": null,
+          "state": "possible_overlap",
+          "candidate_speakers": [
+            0
+          ]
+        },
+        {
+          "start_sample": 116631,
+          "end_sample": 159380,
+          "speaker": 0,
+          "state": "clean",
+          "candidate_speakers": [
+            0
+          ]
+        },
+        {
+          "start_sample": 159380,
+          "end_sample": 160911,
+          "speaker": null,
+          "state": "uncertain_speech",
+          "candidate_speakers": [
+            0
+          ]
+        },
+        {
+          "start_sample": 160911,
+          "end_sample": 175456,
+          "speaker": 0,
+          "state": "clean",
+          "candidate_speakers": [
+            0
+          ]
+        },
+        {
+          "start_sample": 175456,
+          "end_sample": 188075,
+          "speaker": null,
+          "state": "unassigned",
+          "candidate_speakers": []
+        }
+      ],
+      "overlap_spans": [
+        [
+          80000,
+          116631
+        ]
+      ],
+      "uncertain_spans": [
+        [
+          80000,
+          89631
+        ],
+        [
+          100980,
+          104671
+        ],
+        [
+          113940,
+          116631
+        ],
+        [
+          159380,
+          160911
+        ]
+      ]
+    },
+    "old_pieces": 7
+  }
+]

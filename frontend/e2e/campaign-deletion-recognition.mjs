@@ -1,0 +1,37 @@
+// Isolated HTTP/SQLite and real browser microphone intake; deterministic models.
+import assert from 'node:assert/strict';
+import {spawn,spawnSync} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createServer} from 'node:net';
+import {resolve} from 'node:path';
+import {chromium} from 'playwright';
+const root=resolve(import.meta.dirname,'../..'),fixture=resolve(root,'work','campaign-browser-'+randomUUID());await mkdir(fixture,{recursive:true});
+const build=spawnSync(process.execPath,[resolve(root,'frontend/node_modules/vite/bin/vite.js'),'build','--outDir',resolve(fixture,'frontend')],{cwd:resolve(root,'frontend'),windowsHide:true,encoding:'utf8'});assert.equal(build.status,0,build.stdout+build.stderr);
+const socket=createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));const origin=`http://127.0.0.1:${port}`;
+const host=spawn(resolve(root,'.venv/Scripts/python.exe'),['-m','tools.application_design_probe',fixture,String(port)],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});let logs='',browser,page;host.stdout.on('data',d=>logs+=d);host.stderr.on('data',d=>logs+=d);const errors=[],checks=[];
+function audio(seed=1,microphone=false){const rate=16000,count=rate*(microphone?27:9),b=Buffer.alloc(44+count*2);b.write('RIFF');b.writeUInt32LE(36+count*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(count*2,40);for(let i=0;i<Math.min(count,rate*9);i++)b.writeInt16LE(Math.round(4000*Math.sin(i*(seed+1)*.021)),44+i*2);return b;}
+async function api(path,method='GET',body){const r=await fetch(origin+path,{method,headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});assert.ok(r.ok,`${path}: ${await r.clone().text()}`);return r.json();}
+try{
+ let found;for(let i=0;i<80;i++){if(host.exitCode!==null)throw Error(logs);try{found=await api('/fixture');break;}catch{await new Promise(r=>setTimeout(r,100));}}assert.equal(found?.root,fixture);
+ const campaign=await api('/api/campaigns','POST',{name:'Delete this campaign'}),kept=await api('/api/campaigns','POST',{name:'Keep this campaign'});
+ const npc=await api(`/api/campaigns/${campaign.id}/characters`,'POST',{name:'Gundren'});const other=await api(`/api/campaigns/${kept.id}/characters`,'POST',{name:'Other NPC'});
+ await api(`/api/campaigns/${campaign.id}/player-workspace`,'POST');let data=await api(`/api/campaigns/${campaign.id}/player-workspace/players`,'POST',{command_id:randomUUID(),name:'Test player',character_name:'Test hero'});const player=data.players[0],samples=[];
+ for(let i=0;i<3;i++){const r=await fetch(origin+`/api/players/${player.id}/speaker-enrollments`,{method:'POST',body:audio(i+1)});assert.ok(r.ok,await r.clone().text());samples.push((await r.json()).id);}
+ await api(`/api/players/${player.id}/speaker-profile`,'POST',{sample_ids:samples,expected_profile_version:0,confirm_speaker:true});data=await api(`/api/campaigns/${campaign.id}/player-workspace`);assert.ok(data.recognition_ready);assert.equal(data.voice_check_ready,false);
+ const mic=resolve(fixture,'microphone.wav');await writeFile(mic,audio(9,true));
+ browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',`--use-file-for-fake-audio-capture=${mic}`]});page=await browser.newPage({viewport:{width:1365,height:1000}});page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto(origin);await page.getByLabel('Choose campaign').selectOption(campaign.id);await page.locator(`[data-npc="${npc.id}"]`).hover();await page.getByRole('button',{name:'Play Gundren',exact:true}).click();
+ await page.locator('.speaker-feedback strong').filter({hasText:'Test player → Test hero'}).waitFor({timeout:40000});
+ const conversations=await api(`/api/characters/${npc.id}/conversations`);const turns=await api(`/api/conversations/${conversations[0].id}/turns`);assert.ok(turns.some(t=>t.attribution?.method==='voice_match'&&t.attribution.private.player_id===player.id));
+ assert.equal(await page.getByRole('combobox',{name:'Who spoke?',exact:true}).count(),0);checks.push('One enrolled player, no calibration: real browser microphone capture recognized and submitted automatically without a manual speaker choice.');
+ await page.getByRole('button',{name:'Campaigns',exact:true}).click();await page.getByRole('button',{name:`Delete ${campaign.name}`,exact:true}).click();
+ await page.getByLabel('Type the campaign name to confirm').waitFor();await page.screenshot({path:resolve(fixture,'desktop-confirmation.png'),fullPage:true});
+ assert.equal(await page.getByRole('button',{name:'Delete permanently',exact:true}).isEnabled(),false);await page.getByRole('button',{name:'Cancel',exact:true}).click();assert.ok((await api('/api/campaigns')).some(c=>c.id===campaign.id));
+ await page.getByRole('button',{name:`Delete ${campaign.name}`,exact:true}).click();await page.getByLabel('Type the campaign name to confirm').fill(campaign.name);await page.getByRole('button',{name:'Delete permanently',exact:true}).click();await page.getByText('Campaign permanently deleted.',{exact:true}).waitFor();
+ assert.deepEqual((await api('/api/campaigns')).map(c=>c.id),[kept.id]);assert.equal((await api(`/api/characters/${other.id}`)).name,'Other NPC');checks.push('Typed confirmation, cancel, current campaign deletion, automatic fallback and preservation of another campaign.');
+ await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:`Delete ${kept.name}`,exact:true}).click();await page.getByLabel('Type the campaign name to confirm').waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:resolve(fixture,'phone-confirmation.png'),fullPage:true});await page.getByLabel('Type the campaign name to confirm').fill(kept.name);await page.getByRole('button',{name:'Delete permanently',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ assert.deepEqual(await api('/api/campaigns'),[]);await page.getByRole('button',{name:'New campaign',exact:true}).click();await page.getByLabel('Campaign name',{exact:true}).fill('Fresh start');await page.getByRole('button',{name:'Save campaign',exact:true}).click();await page.getByRole('heading',{name:'NPCs',exact:true}).waitFor();checks.push('390px confirmation, deleting the last campaign and creating a fresh campaign.');
+ assert.deepEqual(errors,[]);await writeFile(resolve(fixture,'report.json'),JSON.stringify({passed:true,scope:'Disposable fixture; deterministic voice model does not measure recognition accuracy.',checks,errors},null,2));await writeFile(resolve(root,'work/campaign-browser-current.txt'),fixture);console.log('CAMPAIGN_BROWSER_PASSED',fixture);
+}catch(error){if(page)await page.screenshot({path:resolve(fixture,'failure.png'),fullPage:true}).catch(()=>{});await writeFile(resolve(fixture,'failure.log'),logs+'\n'+String(error));throw error;
+}finally{await browser?.close();if(host.exitCode===null)spawnSync('taskkill',['/PID',String(host.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}

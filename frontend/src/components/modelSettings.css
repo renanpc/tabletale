@@ -1,0 +1,31 @@
+.app-design .model-settings{width:100%;max-width:720px;min-width:0;margin:0 auto 24px;overflow-wrap:anywhere}
+.app-design .model-settings h1{font:400 28px/1.2 Georgia,serif;margin:5px 0 8px}
+.app-design .model-breadcrumb{font-size:12px;color:var(--app-muted);margin:0}
+.app-design .model-subtitle{color:var(--app-muted);margin:0 0 22px}
+.app-design .model-provider{border-top:1px solid var(--app-line);padding:0 0 4px}
+.app-design .model-provider:last-of-type{border-bottom:1px solid var(--app-line)}
+.app-design .model-provider-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.app-design .model-provider-row .field-hint{margin:3px 0 0}
+.app-design .model-connection-form{display:grid;gap:12px;padding:4px 0 16px}
+.app-design .model-settings fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;gap:14px}
+.app-design .model-settings label{display:grid;gap:6px;min-width:0}
+.app-design .model-settings label.checkbox{display:flex;align-items:center;min-height:44px}
+.app-design .model-settings input:not([type=checkbox]),.app-design .model-settings select{width:100%;min-width:0;margin:0}
+.app-design .model-key-state,.app-design .model-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.app-design .model-key-state span{flex:1 1 200px}
+.app-design .model-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.app-design .model-fields>label{margin:0}
+.app-design .model-stack{display:grid;gap:18px}
+.app-design .model-stack>button{justify-self:start}
+.app-design .model-settings .field-hint{font-size:12px;line-height:1.5;margin:4px 0}
+.app-design .model-disclosure{border-left:2px solid var(--app-line);padding:0 0 0 13px}
+.app-design .model-disclosure p{margin:3px 0}
+.app-design .model-footer{border-top:1px solid var(--app-line);padding-top:18px;margin-top:22px}
+.app-design .model-effective{padding:18px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-paper)}
+.app-design .model-settings details{margin:0;padding:0;border-top:1px solid var(--app-line)}
+.app-design .model-settings details>summary{color:var(--app-gold);cursor:pointer;padding:9px 0;margin:0}
+.app-design .model-execution{font-size:12px;margin-top:12px;overflow-wrap:anywhere}
+.app-design .model-status-line{color:var(--app-muted);font-size:13px}
+.app-design .model-settings p[role=status]{color:var(--app-ink)}
+@media(max-width:500px){.app-design .model-fields{grid-template-columns:1fr}.app-design .model-settings h1{font-size:25px}}
+.cloud-usage{border:1px solid var(--border,#55472e);border-radius:8px;padding:16px;display:grid;gap:8px;}

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {spawn,spawnSync} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createServer} from 'node:net';
+import {resolve} from 'node:path';
+import {chromium} from 'playwright';
+const root=resolve(import.meta.dirname,'../..'),fixture=resolve(root,'work','continuous-speech-browser-'+randomUUID());await mkdir(fixture,{recursive:true});
+const build=spawnSync(process.execPath,[resolve(root,'frontend/node_modules/vite/bin/vite.js'),'build','--outDir',resolve(fixture,'frontend')],{cwd:resolve(root,'frontend'),windowsHide:true,encoding:'utf8'});assert.equal(build.status,0,build.stdout+build.stderr);
+const socket=createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));const origin=`http://127.0.0.1:${port}`;
+const cloudProvider=({'openai':'openai','anthropic':'anthropic','ollama-cloud':'ollama'})[process.env.RPG_E2E_PROVIDER];
+const host=spawn(resolve(root,'.venv/Scripts/python.exe'),['-m','tools.application_design_probe',fixture,String(port),...(cloudProvider?['--cloud-'+cloudProvider]:[])],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});let logs='',browser,page;host.stdout.on('data',d=>logs+=d);host.stderr.on('data',d=>logs+=d);const errors=[],checks=[];
+async function api(path,method='GET',body){const r=await fetch(origin+path,{method,headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});assert.ok(r.ok,`${path}: ${await r.clone().text()}`);return r.json();}
+async function until(predicate){for(let i=0;i<200;i++){const value=await predicate();if(value)return value;await new Promise(r=>setTimeout(r,75));}throw Error('Timed out waiting for streaming condition');}
+function audio(silent=false){const rate=16000,count=rate*10,b=Buffer.alloc(44+count*2);b.write('RIFF');b.writeUInt32LE(36+count*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(count*2,40);for(let i=0;i<count;i++)b.writeInt16LE(silent?0:Math.round(4000*Math.sin(i*.05)),44+i*2);return b;}
+try{
+ for(let i=0;i<100;i++){if(host.exitCode!==null)throw Error(logs);try{const f=await api('/fixture');assert.equal(f.root,fixture);break;}catch{await new Promise(r=>setTimeout(r,100));}}
+ if(cloudProvider)await api('/fixture/use-cloud','POST');
+ const campaign=await api('/api/campaigns','POST',{name:'Streaming check',language:'pt-BR'});let npc=await api(`/api/campaigns/${campaign.id}/characters`,'POST',{name:'Gundren',template_id:'gundren'});
+ const r=await fetch(origin+`/api/campaigns/${campaign.id}/voice-assets?filename=reference.wav`,{method:'POST',body:audio()});assert(r.ok);const asset=await r.json();
+ npc=await api(`/api/characters/${npc.id}/voice-settings`,'PUT',{expected_character_version:npc.version,expected_voice_revision_id:null,source:'recording',engine:'qwen3',asset_id:asset.id,reference_text:'Bom dia, aventureiros.'});
+ const mic=resolve(fixture,'silence.wav');await writeFile(mic,audio(true));browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',`--use-file-for-fake-audio-capture=${mic}`]});page=await browser.newPage({viewport:{width:1365,height:1000}});page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto(origin);await page.getByLabel('Choose campaign').selectOption(campaign.id);await page.locator(`[data-npc="${npc.id}"]`).hover();await page.getByRole('button',{name:'Play Gundren',exact:true}).click();await page.getByRole('status').filter({hasText:'Listening · microphone on'}).first().waitFor();
+ await page.evaluate(()=>{window.__npcPlays=0;document.addEventListener('play',event=>{if(event.target instanceof HTMLAudioElement&&event.target.getAttribute('aria-label')==='NPC conversation audio')window.__npcPlays++;},true);});
+ await page.getByRole('button',{name:'Type instead',exact:true}).click();await page.getByLabel('Scene or dialogue').fill('Describe the whole job.');await page.getByRole('button',{name:'Send',exact:true}).click();
+ await page.waitForFunction(()=>{const a=document.querySelector('audio[aria-label="NPC conversation audio"]');return a&&!a.paused&&a.currentTime>.2;});
+ const conversations=await api(`/api/characters/${npc.id}/conversations`),cid=conversations[0].id;let turns=await api(`/api/conversations/${cid}/turns`);
+ if(cloudProvider){const executions=await api(`/api/turns/${turns[0].id}/model-executions`);assert.equal(executions[0].selection.provider,cloudProvider);assert.equal(executions[0].state,'completed');}
+ assert.equal(turns[0].state,'completed');assert.equal(turns[0].audio_chunks.length,1);assert.equal(turns[0].audio_chunks[0].text,turns[0].assistant_text);assert(!turns[0].audio_chunks[0].stream_segment_id);assert.equal(await page.evaluate(()=>window.__npcPlays),1);checks.push('multi-sentence reply uses one generated job and one uninterrupted media clip');
+ const player=page.getByLabel('NPC conversation audio'),src=await player.getAttribute('src');await page.waitForTimeout(1000);assert.equal(await player.getAttribute('src'),src);assert.equal(await page.evaluate(()=>window.__npcPlays),1);assert.equal((await api(`/api/conversations/${cid}/pending-inputs`)).sources.length,1);
+ await page.getByRole('button',{name:'Pause Gundren',exact:true}).click();const at=await player.evaluate(a=>a.currentTime);await page.waitForTimeout(300);assert(Math.abs(await player.evaluate(a=>a.currentTime)-at)<.12);
+ await page.getByRole('button',{name:'Resume Gundren',exact:true}).click();await page.waitForFunction(t=>{const a=document.querySelector('audio[aria-label="NPC conversation audio"]');return a&&!a.paused&&a.currentTime>t+.1;},at);assert.equal(await player.getAttribute('src'),src);checks.push('pause/resume preserves position within the same continuous clip');
+ await until(async()=>!(await api(`/api/conversations/${cid}/pending-inputs`)).sources.length);assert.equal(await page.evaluate(()=>window.__npcPlays),2);turns=await api(`/api/conversations/${cid}/turns`);assert(turns[0].playback_complete);checks.push('one complete playback receipt resolves the input after the whole reply');
+ await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:resolve(fixture,'phone-continuous.png'),fullPage:true});assert.deepEqual(errors,[]);
+ await writeFile(resolve(fixture,'report.json'),JSON.stringify({passed:true,fixture,checks,errors,scope:'Real isolated app HTTP/SQLite and headless Chrome media; deterministic full-reply speech. Real Qwen tested separately.'},null,2));console.log('CONTINUOUS_SPEECH_BROWSER_OK',fixture);
+}catch(error){if(page){await page.screenshot({path:resolve(fixture,'failure.png'),fullPage:true}).catch(()=>{});await writeFile(resolve(fixture,'failure.json'),JSON.stringify({error:String(error),body:await page.locator('body').innerText()},null,2));}console.error(fixture);throw error;}
+finally{await browser?.close();if(host.exitCode===null){if(process.platform==='win32')spawnSync('taskkill',['/PID',String(host.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});else host.kill();}}
