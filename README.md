@@ -2,6 +2,8 @@
 
 **Bring your campaign's characters into the conversation.**
 
+**License:** [Apache License 2.0](LICENSE).
+
 TableTale is a local-first tabletop RPG companion for game masters. Create campaigns, give each NPC a personality, history, intentions and voice, then talk to them as the GM or as a player character. Switch between NPCs while keeping their profiles, knowledge and conversation histories separate.
 
 The current application focuses on campaign organization and voice-enabled NPC roleplay. It runs on your Windows PC with a browser interface. Text generation can use your own local model or a supported cloud provider; transcription, NPC speech and player voice recognition run locally.
@@ -429,7 +431,11 @@ Existing users should retain their data directory/private settings, back up befo
 
 ## Licensing and acknowledgments
 
-A project-wide source license has not yet been selected. Third-party dependencies and model weights retain their own terms and are downloaded separately. Publishing this repository does not relicense them or uploaded voice assets.
+TableTale's original source code and documentation are licensed under the **[Apache License, Version 2.0](LICENSE)**. Copyright 2026 renanpc and TableTale contributors. See [NOTICE](NOTICE) for project attribution.
+
+Commercial use, modification and redistribution are permitted subject to the license's conditions, including preserving required notices. The software is provided without warranties as described in the license.
+
+Third-party dependencies, model weights, voice assets and published RPG material retain their own terms. They are not relicensed by TableTale's Apache 2.0 license. Model weights are downloaded separately; personal campaign data and uploaded recordings are not part of this source distribution.
 
 TableTale builds on React, Vite, FastAPI, Pydantic, SQLite, Faster-Whisper, Sherpa-ONNX speaker tooling, SpeechBrain, Kokoro, Qwen3-TTS and Chatterbox, alongside supported model providers. Consult pinned dependency files and upstream projects for exact components and terms.
 

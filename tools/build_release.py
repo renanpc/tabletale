@@ -13,7 +13,7 @@ def main():
     files=[]
     for folder in ('backend/rpg_platform','frontend/src','frontend/dist','docs','tests','tools'):
         files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc')
-    files.extend(p for p in ROOT.iterdir() if p.is_file() and (p.suffix in {'.ps1','.lock'} or p.name in {'README.md','pyproject.toml','.python-version','.node-version','settings.example.toml'}))
+    files.extend(p for p in ROOT.iterdir() if p.is_file() and (p.suffix in {'.ps1','.lock'} or p.name in {'README.md','CONTRIBUTING.md','LICENSE','NOTICE','pyproject.toml','.python-version','.node-version','settings.example.toml'}))
     files.extend(p for p in (ROOT/'frontend').iterdir() if p.is_file() and p.suffix in {'.json','.ts','.html'})
     # This post-build checksum report cannot include its own bundle hash.
     files=[p for p in files if p.relative_to(ROOT).as_posix()!='docs/reports/milestone-06-bundle.json']

@@ -8,4 +8,4 @@ Preserve immutable migrations, revisions, accepted inputs and playback provenanc
 
 Describe the concrete problem, resulting behavior and validation in pull requests. Distinguish real model/room observations from synthetic tests. Billable generation, model downloads and private biometric evaluation are not prerequisites for ordinary unit tests.
 
-A project-wide license has not been selected yet; check repository licensing status before submitting material that requires a particular license.
+TableTale's original source code and documentation use the [Apache License 2.0](LICENSE). Unless explicitly stated otherwise or covered by a separate agreement, contributions intentionally submitted for inclusion are offered under that license. Preserve existing copyright, license and third-party attribution notices, and submit only material you are entitled to contribute. See [NOTICE](NOTICE) for project attribution.

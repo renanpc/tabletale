@@ -24,7 +24,7 @@ def build(frontend,destination=None):
     for path in frontend.rglob('*'):
         if path.is_file():files['frontend/dist/'+path.relative_to(frontend).as_posix()]=path.read_bytes()
     for path in ROOT.iterdir():
-        if path.is_file() and (path.suffix in {'.ps1','.lock'} or path.name in {'README.md','pyproject.toml','.python-version','.node-version','settings.example.toml'}):files[path.name]=path.read_bytes()
+        if path.is_file() and (path.suffix in {'.ps1','.lock'} or path.name in {'README.md','CONTRIBUTING.md','LICENSE','NOTICE','pyproject.toml','.python-version','.node-version','settings.example.toml'}):files[path.name]=path.read_bytes()
     for path in (ROOT/'frontend').iterdir():
         if path.is_file() and path.suffix in {'.json','.ts','.html'}:files[path.relative_to(ROOT).as_posix()]=path.read_bytes()
     forbidden={'data','work','models','node_modules','__pycache__','.venv','.qwen-fast-venv','.qwen-tts-venv','.speaker-venv','.kokoro-venv','.separation-venv','.ecapa-venv'}
